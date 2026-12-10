@@ -818,6 +818,72 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--tab, var(--accen
   .ph-stats { width: 100%; }
   .ph-stat { flex: 1; min-width: 80px; }
 }
+
+/* ── ANALYTICS v2 ─────────────────────────────────── */
+.an-jump { display: flex; gap: 6px; flex-wrap: wrap; position: relative; z-index: 1; }
+.an-jump button {
+  padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.an-jump button:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface3); }
+.an-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.an-tile {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  box-shadow: var(--shadow); position: relative; overflow: hidden;
+  transition: transform .2s var(--ease), box-shadow .2s;
+}
+.an-tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--h); }
+.an-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.an-tile-ic {
+  width: 34px; height: 34px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--h); background: color-mix(in srgb, var(--h) 12%, transparent);
+}
+.an-tile-n { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.an-tile-l { font-size: 13px; color: var(--text2); font-weight: 500; }
+.an-tile-s { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+.an-attn { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 8px; align-items: start; }
+.an-section .charts-grid { align-items: start; }
+.an-card { display: flex; flex-direction: column; }
+.an-card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.an-card-h h3 { margin: 0 !important; font-size: 14px; }
+.an-sub { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.an-canvas { position: relative; width: 100%; }
+.an-wide { grid-column: 1 / -1; }
+.an-empty { color: var(--text3); font-size: 13px; padding: 30px 0; text-align: center; }
+
+.an-seg { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; margin: 4px 0 14px; background: var(--surface); }
+.an-seg span { min-width: 3px; transition: filter .15s; }
+.an-seg span:hover { filter: brightness(1.15); }
+.an-seg-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 13px; color: var(--text2); }
+.an-seg-legend div { display: flex; align-items: center; gap: 8px; }
+.an-seg-legend i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.an-seg-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+.an-seg-legend em { font-style: normal; color: var(--text3); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.an-list { list-style: none; display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.an-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.an-list li:last-child { border-bottom: none; }
+.an-list li .badge { flex-shrink: 0; }
+.an-list b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-list em { font-style: normal; color: var(--text3); margin-left: auto; font-size: 12px; white-space: nowrap; font-family: var(--mono); }
+.an-ok { color: var(--green); }
+
+.an-section { margin-top: 26px; scroll-margin-top: 120px; }
+.an-sec-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; color: var(--text); }
+.an-sec-title span {
+  width: 28px; height: 28px; border-radius: 8px; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--h); background: color-mix(in srgb, var(--h) 12%, transparent);
+}
+.an-foot { margin-top: 24px; font-size: 12px; color: var(--text3); display: flex; gap: 8px; align-items: center; }
+@media (max-width: 760px) {
+  .an-attn { grid-template-columns: 1fr; }
+  .an-seg-legend { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -3294,65 +3360,204 @@ function confirmDelete() {
 function renderAnalytics() {
   const data = getData();
   const main = document.getElementById('main-content');
-  
-  // Destroy old charts
-  Object.values(chartInstances).forEach(c => c.destroy());
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
   chartInstances = {};
-  
-  const chemExp = {valid:0, expiring_soon:0, expired:0, unknown:0};
-  data.chemicals.forEach(c => { const s = expiryStatus(c.expiry); chemExp[s]++; });
-  
-  const seedCats = {};
-  data.seeds.forEach(s => { seedCats[s.category] = (seedCats[s.category]||0)+1; });
-  
-  const eqCats = {};
-  data.equipment.forEach(e => { eqCats[e.category] = (eqCats[e.category]||0)+1; });
-  
-  const eqCond = {Good:0,New:0,Bad:0,Problem:0,'Need to check':0};
-  data.equipment.forEach(e => { if(eqCond[e.condition]!==undefined) eqCond[e.condition]++; else eqCond['Need to check']++; });
-  
-  const chemLoc = {'Almira':0,'Refrigerator (Normal)':0,'Refrigerator (-20°C)':0,'Cupboard (Lab)':0,'Other':0};
-  data.chemicals.forEach(c => { if(chemLoc[c.location]!==undefined) chemLoc[c.location]++; else chemLoc['Other']++; });
-  
+
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  // Section hues (one series per chart, so each chart wears its section colour)
+  const HUE = dark
+    ? {chem:'#3cc48f', eq:'#22b8d8', seed:'#9ccc4a', glass:'#a48afb', book:'#f5a524', stu:'#f472b6'}
+    : {chem:'#0f7b5f', eq:'#0e7490', seed:'#4d7c0f', glass:'#6d28d9', book:'#b45309', stu:'#be185d'};
+  // Reserved status colours (always shown with a text label)
+  const ST = dark
+    ? {good:'#47cd89', warn:'#fdb022', bad:'#f97066', none:'#5b6472'}
+    : {good:'#067647', warn:'#dc6803', bad:'#d92d20', none:'#98a2b3'};
+  const INK = dark ? '#aab4c0' : '#475467';
+  const GRID = dark ? 'rgba(255,255,255,0.07)' : 'rgba(16,24,40,0.07)';
+
+  const num = v => parseInt(v) || 0;
+  const countBy = (arr, fn) => {
+    const m = {}, names = {};
+    arr.forEach(x => { const k = fn(x); if (!k) return; const key = String(k).toLowerCase().replace(/\s+/g, ' ');
+      m[key] = (m[key] || 0) + 1; names[key] = names[key] || {}; names[key][k] = (names[key][k] || 0) + 1; });
+    const out = {}; Object.keys(m).forEach(key => { const best = Object.entries(names[key]).sort((a, b) => b[1] - a[1])[0][0]; out[best] = m[key]; });
+    return out;
+  };
+  const sumBy = (arr, fn, vfn) => { const m = {}; arr.forEach(x => { const k = fn(x); if (k) m[k] = (m[k] || 0) + vfn(x); }); return m; };
+  const top = (m, n) => { const e = Object.entries(m).sort((a, b) => b[1] - a[1]); return n ? e.slice(0, n) : e; };
+  const clean = s => String(s || '').trim();
+  const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+
+  // ---------- derived numbers ----------
+  const chem = data.chemicals, eq = data.equipment, seeds = data.seeds, books = data.books, glass = data.glassware, stu = data.students;
+  const chemSt = {valid:0, expiring_soon:0, expired:0, unknown:0};
+  chem.forEach(c => chemSt[expiryStatus(c.expiry)]++);
+  const seedSt = {valid:0, expiring_soon:0, expired:0, unknown:0};
+  seeds.forEach(s => seedSt[expiryStatus(s.expiry)]++);
+  const eqCond = countBy(eq, e => clean(e.condition) || 'Not recorded');
+  const eqBad = eq.filter(e => /bad|problem/i.test(e.condition || '')).length;
+  const glassUnits = glass.reduce((s, g) => s + num(g.quantity), 0);
+  const bookCopies = books.reduce((s, b) => s + (num(b.quantity) || 1), 0);
+
+  // expiry by year (chemicals + seeds)
+  const thisYear = new Date().getFullYear();
+  const expYears = {};
+  [...chem, ...seeds].forEach(i => { const d = new Date(i.expiry); if (i.expiry && !isNaN(d)) { const y = d.getFullYear(); expYears[y] = (expYears[y] || 0) + 1; } });
+  const yearKeys = Object.keys(expYears).map(Number).sort((a, b) => a - b);
+
+  // books by decade
+  const decades = {};
+  books.forEach(b => { const y = num(b.year); if (y > 1900 && y <= thisYear + 1) { const d = Math.floor(y / 10) * 10; decades[d] = (decades[d] || 0) + (num(b.quantity) || 1); } });
+  const decKeys = Object.keys(decades).map(Number).sort((a, b) => a - b);
+  const shelves = sumBy(books, b => { const m = String(b.shelf || '').match(/\d+/); return m ? 'Shelf ' + m[0] : ''; }, b => num(b.quantity) || 1);
+  const shelfKeys = Object.keys(shelves).sort((a, b) => num(a.replace(/\D/g, '')) - num(b.replace(/\D/g, '')));
+
+  // attention lists
+  const expiredChem = chem.filter(c => expiryStatus(c.expiry) === 'expired').sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+  const soonChem = chem.filter(c => expiryStatus(c.expiry) === 'expiring_soon');
+  const badEq = eq.filter(e => /bad|problem/i.test(e.condition || ''));
+
+  // ---------- layout ----------
+  const tile = (icon, hue, n, label, sub) => `
+    <div class="an-tile" style="--h:${hue}">
+      <div class="an-tile-ic"><i class="fas ${icon}"></i></div>
+      <div class="an-tile-n">${Number(n).toLocaleString()}</div>
+      <div class="an-tile-l">${label}</div>
+      ${sub ? `<div class="an-tile-s">${sub}</div>` : ''}
+    </div>`;
+  const card = (id, title, sub, h, wide) => `
+    <div class="chart-card an-card${wide ? ' an-wide' : ''}">
+      <div class="an-card-h"><h3>${title}</h3>${sub ? `<span class="an-sub">${sub}</span>` : ''}</div>
+      <div class="an-canvas" style="height:${h}px"><canvas id="${id}"></canvas></div>
+    </div>`;
+  const hH = n => Math.max(140, n * 30 + 30);
+  const segBar = (st, total) => {
+    const parts = [['Valid', st.valid, ST.good], ['Expiring ≤30 days', st.expiring_soon, ST.warn], ['Expired', st.expired, ST.bad], ['No date', st.unknown, ST.none]];
+    return `
+      <div class="an-seg">${parts.filter(p => p[1]).map(p => `<span style="flex:${p[1]};background:${p[2]}" title="${p[0]}: ${p[1]}"></span>`).join('')}</div>
+      <div class="an-seg-legend">${parts.map(p => `<div><i style="background:${p[2]}"></i>${p[0]} <b>${p[1]}</b> <em>${pct(p[1], total)}%</em></div>`).join('')}</div>`;
+  };
+  const section = (id, icon, hue, title, body) => `
+    <section class="an-section" id="an-${id}" style="--h:${hue}">
+      <h2 class="an-sec-title"><span><i class="fas ${icon}"></i></span>${title}</h2>
+      ${body}
+    </section>`;
+
   main.innerHTML = `
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-icon" style="background:#eef2ff;color:#3b5bdb"><i class="fas fa-flask"></i></div><div class="stat-num">${data.chemicals.length}</div><div class="stat-label">Total Chemicals</div></div>
-      <div class="stat-card"><div class="stat-icon" style="background:#e6faf4;color:#0ca678"><i class="fas fa-microscope"></i></div><div class="stat-num">${data.equipment.length}</div><div class="stat-label">Equipment Items</div></div>
-      <div class="stat-card"><div class="stat-icon" style="background:#fff8e1;color:#e67700"><i class="fas fa-seedling"></i></div><div class="stat-num">${data.seeds.length}</div><div class="stat-label">Seed Accessions</div></div>
-      <div class="stat-card"><div class="stat-icon" style="background:#f3e8ff;color:#7c3aed"><i class="fas fa-wine-bottle"></i></div><div class="stat-num">${data.glassware.reduce((s,g)=>s+(parseInt(g.quantity)||0),0)}</div><div class="stat-label">Glassware Pieces</div></div>
-      <div class="stat-card"><div class="stat-icon" style="background:#fff0f0;color:#e03131"><i class="fas fa-book"></i></div><div class="stat-num">${data.books.reduce((s,b)=>s+(parseInt(b.quantity)||0),0)}</div><div class="stat-label">Books</div></div>
-      <div class="stat-card"><div class="stat-icon" style="background:#e3f2fd;color:#1565c0"><i class="fas fa-users"></i></div><div class="stat-num">${data.students.length}</div><div class="stat-label">Students</div></div>
+    <section class="page-hero" style="--tab:#c2410c">
+      <div class="ph-main">
+        <div class="ph-icon"><i class="fas fa-chart-bar"></i></div>
+        <div><h2 class="ph-title">Analytics</h2>
+        <p class="ph-desc">Live overview of the lab inventory. Hover any bar for exact numbers.</p></div>
+      </div>
+      <div class="an-jump">
+        ${[['chem','Chemicals'],['eq','Equipment'],['seed','Seeds'],['book','Books'],['other','Glassware & Students']].map(([k, l]) =>
+          `<button onclick="document.getElementById('an-${k}').scrollIntoView({behavior:'smooth',block:'start'})">${l}</button>`).join('')}
+      </div>
+    </section>
+
+    <div class="an-tiles">
+      ${tile('fa-flask', HUE.chem, chem.length, 'Chemicals', `${chemSt.expired} expired`)}
+      ${tile('fa-microscope', HUE.eq, eq.length, 'Equipment', `${eqBad} need repair`)}
+      ${tile('fa-seedling', HUE.seed, seeds.length, 'Seed accessions', `${Object.keys(countBy(seeds, s => s.category)).length} categories`)}
+      ${tile('fa-wine-bottle', HUE.glass, glassUnits, 'Glassware units', `${glass.length} item types`)}
+      ${tile('fa-book', HUE.book, bookCopies, 'Book copies', `${books.length} titles`)}
+      ${tile('fa-users', HUE.stu, stu.length, 'Students', `${stu.filter(s => /current/i.test(s.status || '')).length} current`)}
     </div>
-    <div class="charts-grid">
-      <div class="chart-card"><h3><i class="fas fa-circle-half-stroke"></i> Chemical Expiry Status</h3><canvas id="chart-chem-exp" height="220"></canvas></div>
-      <div class="chart-card"><h3><i class="fas fa-map-pin"></i> Chemicals by Storage Location</h3><canvas id="chart-chem-loc" height="220"></canvas></div>
-      <div class="chart-card"><h3><i class="fas fa-seedling"></i> Seeds by Category</h3><canvas id="chart-seeds" height="220"></canvas></div>
-      <div class="chart-card"><h3><i class="fas fa-wrench"></i> Equipment Condition</h3><canvas id="chart-eq-cond" height="220"></canvas></div>
+
+    <div class="an-attn">
+      <div class="chart-card an-card">
+        <div class="an-card-h"><h3>Chemical stock health</h3><span class="an-sub">${chem.length} chemicals</span></div>
+        ${segBar(chemSt, chem.length)}
+      </div>
+      <div class="chart-card an-card">
+        <div class="an-card-h"><h3>Needs attention</h3><span class="an-sub">expired or broken</span></div>
+        <ul class="an-list">
+          ${expiredChem.slice(0, 5).map(c => `<li><span class="badge badge-red"><i class="fas fa-circle-xmark"></i> Expired</span><b>${escHtml(c.name)}</b><em>${escHtml(c.expiry || '')}</em></li>`).join('')}
+          ${soonChem.slice(0, 3).map(c => `<li><span class="badge badge-yellow"><i class="fas fa-clock"></i> Soon</span><b>${escHtml(c.name)}</b><em>${escHtml(c.expiry || '')}</em></li>`).join('')}
+          ${badEq.slice(0, 4).map(e => `<li><span class="badge badge-orange"><i class="fas fa-wrench"></i> Repair</span><b>${escHtml(e.name)}</b><em>${escHtml(e.model || '')}</em></li>`).join('')}
+          ${(expiredChem.length + soonChem.length + badEq.length) === 0 ? '<li class="an-ok"><i class="fas fa-circle-check"></i> Nothing needs attention right now.</li>' : ''}
+        </ul>
+        ${expiredChem.length > 5 ? `<button class="btn-text" onclick="switchTab('chemicals');doFilter('expired')">See all ${expiredChem.length} expired chemicals →</button>` : ''}
+      </div>
     </div>
+
+    ${section('chem', 'fa-flask', HUE.chem, 'Chemicals', `<div class="charts-grid">
+      ${card('ch-loc', 'Chemicals by storage location', 'count', hH(Object.keys(countBy(chem, c => c.location)).length))}
+      ${card('ch-sup', 'Top suppliers', 'count, top 10', hH(Math.min(10, Object.keys(countBy(chem, c => clean(c.company))).length)))}
+      ${card('ch-year', 'Expiry dates by year', 'chemicals + seeds · red = past, amber = this year', 240, true)}
+    </div>`)}
+
+    ${section('eq', 'fa-microscope', HUE.eq, 'Equipment', `<div class="charts-grid">
+      ${card('eq-cat', 'Equipment by category', 'count', hH(Object.keys(countBy(eq, e => e.category)).length))}
+      ${card('eq-cond', 'Equipment condition', 'count', hH(Object.keys(eqCond).length))}
+      ${card('eq-mfr', 'Top manufacturers', 'count, top 10', hH(Math.min(10, Object.keys(countBy(eq, e => clean(e.company))).length)))}
+    </div>`)}
+
+    ${section('seed', 'fa-seedling', HUE.seed, 'Seeds', `<div class="charts-grid">
+      ${card('sd-cat', 'Seed accessions by category', 'count', hH(Object.keys(countBy(seeds, s => s.category)).length))}
+      ${card('sd-crop', 'Crops with most varieties', 'varieties, top 10', hH(Math.min(10, Object.keys(countBy(seeds, s => clean(s.name))).length)))}
+      <div class="chart-card an-card"><div class="an-card-h"><h3>Seed expiry status</h3><span class="an-sub">${seeds.length} accessions</span></div>${segBar(seedSt, seeds.length)}</div>
+    </div>`)}
+
+    ${section('book', 'fa-book', HUE.book, 'Library', `<div class="charts-grid">
+      ${card('bk-dec', 'Books by publication decade', 'copies', 240)}
+      ${card('bk-shelf', 'Copies per shelf', 'copies', 240)}
+      ${card('bk-pub', 'Top publishers', 'titles, top 10', hH(10), true)}
+    </div>`)}
+
+    ${section('other', 'fa-wine-bottle', HUE.glass, 'Glassware & Students', `<div class="charts-grid">
+      ${card('gl-type', 'Glassware stock by item', 'units, top 12', hH(Math.min(12, Object.keys(countBy(glass, g => clean(g.name))).length)))}
+      ${card('st-deg', 'Students by degree', 'count', hH(Object.keys(countBy(stu, s => clean(s.degree))).length))}
+      ${card('st-stat', 'Students by status', 'count', hH(Object.keys(countBy(stu, s => clean(s.status))).length))}
+    </div>`)}
+
+    <p class="an-foot"><i class="fas fa-circle-info"></i> Figures are calculated live from the shared inventory each time this page opens.</p>
   `;
-  
-  const COLORS = ['#3b5bdb','#0ca678','#e67700','#e03131','#7c3aed','#0891b2','#059669','#dc2626','#9333ea','#0284c7'];
-  
-  chartInstances['chemExp'] = new Chart(document.getElementById('chart-chem-exp'), {
-    type:'doughnut',
-    data:{labels:['Valid','Expiring Soon','Expired','Unknown'],datasets:[{data:[chemExp.valid,chemExp.expiring_soon,chemExp.expired,chemExp.unknown],backgroundColor:['#0ca678','#e67700','#e03131','#94a3b8'],borderWidth:2,borderColor:'#fff'}]},
-    options:{plugins:{legend:{position:'bottom'}},cutout:'65%'}
+
+  // ---------- chart helpers ----------
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = INK;
+  const tooltip = {backgroundColor: dark ? '#e6edf3' : '#101828', titleColor: dark ? '#101828' : '#fff', bodyColor: dark ? '#101828' : '#fff',
+    padding: 10, cornerRadius: 8, displayColors: false, titleFont: {weight: '600'}};
+  const baseOpts = horizontal => ({
+    indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
+    animation: {duration: 700, easing: 'easeOutQuart'},
+    plugins: {legend: {display: false}, tooltip},
+    scales: {
+      [horizontal ? 'x' : 'y']: {beginAtZero: true, ticks: {precision: 0}, grid: {color: GRID}, border: {display: false}},
+      [horizontal ? 'y' : 'x']: {grid: {display: false}, border: {color: GRID}, ticks: {autoSkip: false, callback: function(v) { const l = this.getLabelForValue(v); return l.length > 24 ? l.slice(0, 23) + '…' : l; }}}
+    }
   });
-  chartInstances['chemLoc'] = new Chart(document.getElementById('chart-chem-loc'), {
-    type:'bar',
-    data:{labels:Object.keys(chemLoc),datasets:[{label:'Chemicals',data:Object.values(chemLoc),backgroundColor:COLORS,borderRadius:6}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
-  });
-  chartInstances['seeds'] = new Chart(document.getElementById('chart-seeds'), {
-    type:'doughnut',
-    data:{labels:Object.keys(seedCats),datasets:[{data:Object.values(seedCats),backgroundColor:COLORS,borderWidth:2,borderColor:'#fff'}]},
-    options:{plugins:{legend:{position:'bottom'}},cutout:'55%'}
-  });
-  chartInstances['eqCond'] = new Chart(document.getElementById('chart-eq-cond'), {
-    type:'bar',
-    data:{labels:Object.keys(eqCond),datasets:[{label:'Count',data:Object.values(eqCond),backgroundColor:['#0ca678','#3b5bdb','#e03131','#e67700','#94a3b8'],borderRadius:6}]},
-    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
-  });
+  const bar = (id, entries, colors, horizontal = true, label = 'Count') => {
+    const el = document.getElementById(id);
+    if (!el || !entries.length) { if (el) el.parentElement.innerHTML = '<div class="an-empty">No data yet</div>'; return; }
+    chartInstances[id] = new Chart(el, {
+      type: 'bar',
+      data: {labels: entries.map(e => String(e[0])), datasets: [{label, data: entries.map(e => e[1]),
+        backgroundColor: colors, hoverBackgroundColor: colors, borderRadius: 4, borderSkipped: 'start',
+        maxBarThickness: horizontal ? 18 : 34, categoryPercentage: 0.8, barPercentage: 0.9}]},
+      options: baseOpts(horizontal)
+    });
+  };
+
+  bar('ch-loc', top(countBy(chem, c => clean(c.location) || 'Not recorded')), HUE.chem);
+  bar('ch-sup', top(countBy(chem, c => clean(c.company)), 10), HUE.chem);
+  bar('ch-year', yearKeys.map(y => [y, expYears[y]]), yearKeys.map(y => y < thisYear ? ST.bad : (y === thisYear ? ST.warn : HUE.chem)), false, 'Items expiring');
+  bar('eq-cat', top(countBy(eq, e => clean(e.category) || 'Other')), HUE.eq);
+  const condColor = k => /good|new/i.test(k) ? ST.good : /bad|problem/i.test(k) ? ST.bad : /check/i.test(k) ? ST.warn : ST.none;
+  const condE = top(eqCond);
+  bar('eq-cond', condE, condE.map(e => condColor(e[0])));
+  bar('eq-mfr', top(countBy(eq, e => clean(e.company)), 10), HUE.eq);
+  bar('sd-cat', top(countBy(seeds, s => clean(s.category) || 'Other')), HUE.seed);
+  bar('sd-crop', top(countBy(seeds, s => clean(s.name)), 10), HUE.seed, true, 'Varieties');
+  bar('bk-dec', decKeys.map(d => [d + 's', decades[d]]), HUE.book, false, 'Copies');
+  bar('bk-shelf', shelfKeys.map(k => [k, shelves[k]]), HUE.book, false, 'Copies');
+  bar('bk-pub', top(countBy(books, b => clean(b.publisher)), 10), HUE.book, true, 'Titles');
+  bar('gl-type', top(sumBy(glass, g => clean(g.name), g => num(g.quantity)), 12), HUE.glass, true, 'Units');
+  bar('st-deg', top(countBy(stu, s => clean(s.degree) || 'Not recorded')), HUE.stu);
+  bar('st-stat', top(countBy(stu, s => clean(s.status) || 'Not recorded')), HUE.stu);
 }
 
 
@@ -3982,6 +4187,7 @@ function toggleDarkMode() {
   document.documentElement.setAttribute('data-theme', newTheme);
   localStorage.setItem('mhlab_theme', newTheme);
   document.getElementById('dark-icon').className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+  if (typeof currentTab !== 'undefined' && currentTab === 'analytics') renderAnalytics();
 }
 
 function initDarkMode() {
