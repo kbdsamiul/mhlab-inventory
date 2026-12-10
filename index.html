@@ -688,6 +688,136 @@ main.anim .stat-card:nth-child(6) { animation-delay: .20s; }
   display: inline-flex; align-items: center; justify-content: center; font-size: 17px;
 }
 @media (max-width: 760px) { #unsaved-bar { padding: 9px 14px; } }
+
+/* ── DESIGN+ : section colour, page hero, login split, avatar ── */
+body { background:
+  radial-gradient(900px 320px at 100% -80px, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+  var(--bg); background-attachment: fixed; }
+header::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #0f7b5f, #0e7490, #6d28d9, #be185d, #b45309);
+}
+.header-logo { background: linear-gradient(135deg, #12996f, #0b5e49); }
+.tab-btn.active i { color: var(--tab, var(--accent)); }
+.tab-btn::after { background: var(--tab, var(--accent)); }
+.tab-btn.active .count-badge {
+  background: color-mix(in srgb, var(--tab, var(--accent)) 12%, transparent);
+  color: var(--tab, var(--accent));
+}
+[data-theme="dark"] .tab-btn.active i,
+[data-theme="dark"] .tab-btn.active .count-badge { filter: brightness(1.7); }
+
+.avatar {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #12996f, #0e7490); color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.user-badge { padding: 4px 10px 4px 4px; }
+.role-pill { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 2px; }
+.role-admin  { background: var(--red-light);    color: var(--red); }
+.role-editor { background: var(--yellow-light); color: var(--yellow); }
+.role-viewer { background: var(--surface3);     color: var(--text2); }
+
+/* page hero */
+.page-hero {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 20px 22px; margin-bottom: 16px; border-radius: 16px;
+  background:
+    radial-gradient(420px 180px at 0% 0%, color-mix(in srgb, var(--tab) 14%, transparent), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.page-hero::after {
+  content: ''; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tab) 10%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.ph-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ph-icon {
+  width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tab) 75%, #fff), var(--tab));
+  box-shadow: 0 8px 18px -8px var(--tab);
+}
+.ph-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.ph-desc { font-size: 13px; color: var(--text2); margin-top: 2px; max-width: 460px; }
+.ph-stats { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+.ph-stat {
+  min-width: 92px; padding: 9px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 1px;
+  transition: transform .2s var(--ease), box-shadow .2s, border-color .2s;
+}
+.ph-stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+.ph-num { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--c); font-variant-numeric: tabular-nums; line-height: 1.2; }
+[data-theme="dark"] .ph-num { filter: brightness(1.5); }
+.ph-lbl { font-size: 11.5px; color: var(--text3); font-weight: 500; }
+
+/* accents follow the section colour */
+main .btn-add { background: var(--tab, var(--accent)); border-color: var(--tab, var(--accent)); }
+main .btn-add:hover { background: color-mix(in srgb, var(--tab, var(--accent)) 85%, #000); }
+main .page-btn.active { background: var(--tab, var(--accent)); border-color: var(--tab, var(--accent)); }
+tbody tr td:first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow .15s, background .12s; }
+tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--tab, var(--accent)); }
+.table-info { display: flex; align-items: center; gap: 8px; }
+.table-info::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--tab, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tab, var(--accent)) 18%, transparent);
+}
+
+/* login split */
+.auth-split {
+  position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr;
+  width: 100%; max-width: 940px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 22px; overflow: hidden;
+  box-shadow: var(--shadow-lg); animation: riseIn .55s var(--ease) both;
+}
+.auth-split .auth-card {
+  box-shadow: none; border: none; border-radius: 0; max-width: none;
+  padding: 44px 40px; animation: none; align-self: center;
+}
+.auth-brand {
+  position: relative; overflow: hidden; color: #eafff6;
+  padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.09) 1px, transparent 0) 0 0 / 20px 20px,
+    linear-gradient(150deg, #0b5e49 0%, #0f7b5f 45%, #0e7490 100%);
+}
+.ab-top { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; position: relative; z-index: 1; }
+.ab-logo {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25);
+  display: flex; align-items: center; justify-content: center;
+}
+.ab-body { position: relative; z-index: 1; }
+.ab-body h2 { font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; color: #fff; margin-bottom: 12px; }
+.ab-body p { font-size: 14px; line-height: 1.6; color: rgba(234,255,246,.8); margin-bottom: 22px; }
+.ab-list { list-style: none; display: grid; gap: 10px; }
+.ab-list li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #fff; animation: fadeUp .5s var(--ease) both; }
+.ab-list li:nth-child(2) { animation-delay: .08s; }
+.ab-list li:nth-child(3) { animation-delay: .16s; }
+.ab-list li:nth-child(4) { animation-delay: .24s; }
+.ab-list i {
+  width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.14);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.ab-foot { font-size: 12px; color: rgba(234,255,246,.75); display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+.ab-orb { position: absolute; border-radius: 50%; pointer-events: none; }
+.ab-orb1 { width: 260px; height: 260px; right: -90px; top: -70px; background: radial-gradient(circle, rgba(108,233,166,.35), transparent 65%); animation: float 9s ease-in-out infinite; }
+.ab-orb2 { width: 220px; height: 220px; left: -70px; bottom: -80px; background: radial-gradient(circle, rgba(34,204,238,.3), transparent 65%); animation: float 11s ease-in-out infinite reverse; }
+@keyframes float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-14px, 12px); } }
+
+@media (max-width: 820px) {
+  .auth-split { grid-template-columns: 1fr; max-width: 430px; }
+  .auth-brand { display: none; }
+  .auth-split .auth-card { padding: 32px 24px; }
+  .page-hero { padding: 16px; }
+  .ph-stats { width: 100%; }
+  .ph-stat { flex: 1; min-width: 80px; }
+}
 </style>
 </head>
 <body>
@@ -700,6 +830,25 @@ main.anim .stat-card:nth-child(6) { animation-delay: .20s; }
 
 <!-- AUTH SCREEN -->
 <div id="auth-screen" style="display:none;">
+  <div class="auth-split">
+  <aside class="auth-brand">
+    <div class="ab-top">
+      <div class="ab-logo"><i class="fas fa-flask"></i></div>
+      <span>MH Lab</span>
+    </div>
+    <div class="ab-body">
+      <h2>Every reagent, instrument and book, in one place.</h2>
+      <p>The shared inventory of the Plant Stress Physiology &amp; Biostimulant Research Lab, Sher-e-Bangla Agricultural University.</p>
+      <ul class="ab-list">
+        <li><i class="fas fa-flask"></i> Chemicals with expiry tracking</li>
+        <li><i class="fas fa-microscope"></i> Equipment &amp; glassware</li>
+        <li><i class="fas fa-seedling"></i> Seed bank by category</li>
+        <li><i class="fas fa-book"></i> 790+ book library by shelf</li>
+      </ul>
+    </div>
+    <div class="ab-foot"><i class="fas fa-shield-halved"></i> Secure sign-in · Changes sync for everyone</div>
+    <div class="ab-orb ab-orb1"></div><div class="ab-orb ab-orb2"></div>
+  </aside>
   <div class="auth-card">
     <div class="auth-logo">
       <div class="lab-icon"><i class="fas fa-flask"></i></div>
@@ -774,6 +923,7 @@ main.anim .stat-card:nth-child(6) { animation-delay: .20s; }
     </div>
   </div>
 </div>
+</div>
 
 <!-- EMAIL VERIFICATION SCREEN -->
 <div id="verification-screen" style="display:none;">
@@ -809,7 +959,7 @@ main.anim .stat-card:nth-child(6) { animation-delay: .20s; }
       <button id="dark-toggle" class="icon-btn" onclick="toggleDarkMode()" title="Toggle dark mode">
         <i class="fas fa-moon" id="dark-icon"></i>
       </button>
-      <div class="user-badge"><i class="fas fa-circle-user"></i> <span id="user-name-display">Admin</span> <span id="role-badge-display"></span></div>
+      <div class="user-badge"><span class="avatar" id="user-avatar">A</span> <span id="user-name-display">Admin</span> <span id="role-badge-display"></span></div>
       <button class="btn-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
     </div>
   </header>
@@ -1209,7 +1359,7 @@ async function loadDataThenRender() {
   if (rb && currentUser) {
     const roleColors = { admin:'#ef4444', editor:'#f59e0b', viewer:'#6b7280' };
     const roleLabels = { admin:'Admin', editor:'Editor', viewer:'Viewer' };
-    rb.innerHTML = `<span style="background:${roleColors[currentUser.role]||'#6b7280'};color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:4px;">${roleLabels[currentUser.role]||'Viewer'}</span>`;
+    rb.innerHTML = `<span class="role-pill role-${currentUser.role||'viewer'}">${roleLabels[currentUser.role]||'Viewer'}</span>`;
   }
   buildTabBar();
   renderTab(currentTab);
@@ -2594,15 +2744,15 @@ let chartInstances = {};
 
 // ===== TABS =====
 const TABS = [
-  {key:'chemicals', label:'Chemicals', icon:'fa-flask',      color:'#4f46e5'},
-  {key:'equipment', label:'Equipment', icon:'fa-microscope', color:'#0891b2'},
-  {key:'seeds',     label:'Seeds',     icon:'fa-seedling',   color:'#059669'},
-  {key:'glassware', label:'Glassware', icon:'fa-wine-bottle',color:'#7c3aed'},
-  {key:'books',     label:'Books',     icon:'fa-book',       color:'#d97706'},
-  {key:'students',  label:'Students',  icon:'fa-users',      color:'#db2777'},
-  {key:'analytics',    label:'Analytics',   icon:'fa-chart-bar',    color:'#ea580c'},
-  {key:'activity',     label:'Activity Log', icon:'fa-clock-rotate-left', color:'#7c3aed'},
-  {key:'admin',        label:'Admin',        icon:'fa-shield-halved', color:'#dc2626'}
+  {key:'chemicals', label:'Chemicals', icon:'fa-flask',      color:'#0f7b5f', desc:'Reagents, salts and solutions across Almira, refrigerators and cupboards.'},
+  {key:'equipment', label:'Equipment', icon:'fa-microscope', color:'#0e7490', desc:'Instruments and devices with condition, model and location.'},
+  {key:'seeds',     label:'Seeds',     icon:'fa-seedling',   color:'#4d7c0f', desc:'Germplasm bank of cereals, pulses, oilseeds and more.'},
+  {key:'glassware', label:'Glassware', icon:'fa-wine-bottle',color:'#6d28d9', desc:'Beakers, flasks, cylinders and other lab glass.'},
+  {key:'books',     label:'Books',     icon:'fa-book',       color:'#b45309', desc:'Lab library organised by shelf and row.'},
+  {key:'students',  label:'Students',  icon:'fa-users',      color:'#be185d', desc:'Lab members, degrees and contact details.'},
+  {key:'analytics',    label:'Analytics',   icon:'fa-chart-bar',    color:'#c2410c'},
+  {key:'activity',     label:'Activity Log', icon:'fa-clock-rotate-left', color:'#475467'},
+  {key:'admin',        label:'Admin',        icon:'fa-shield-halved', color:'#b42318'}
 ];
 
 function buildTabBar() {
@@ -2621,7 +2771,7 @@ function buildTabBar() {
     if (t.key === 'activity') return currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
     return true;
   }).map(t => `
-    <button class="tab-btn${t.key===currentTab?' active':''}" onclick="switchTab('${t.key}')">
+    <button class="tab-btn${t.key===currentTab?' active':''}" style="--tab:${t.color}" onclick="switchTab('${t.key}')">
       <i class="fas ${t.icon}"></i>
       ${t.label}
       ${counts[t.key] !== undefined ? `<span class="count-badge">${counts[t.key]}</span>` : ''}
@@ -2654,9 +2804,66 @@ function launchApp(user) {
   renderTab(currentTab);
 }
 
+
+// ===== PAGE HERO (title + quick stats per section) =====
+function renderPageHero(key, all) {
+  const t = TABS.find(x => x.key === key) || {};
+  const stats = [{n: all.length, l: 'Total', c: 'var(--tab)'}];
+  if (key === 'chemicals' || key === 'seeds') {
+    let ex = 0, soon = 0;
+    all.forEach(i => { const s = expiryStatus(i.expiry); if (s === 'expired') ex++; else if (s === 'expiring_soon') soon++; });
+    stats.push({n: ex, l: 'Expired', c: 'var(--red)'}, {n: soon, l: 'Expiring soon', c: 'var(--yellow)'});
+    const f = key === 'chemicals' ? 'location' : 'category';
+    stats.push({n: new Set(all.map(i => i[f]).filter(Boolean)).size, l: key === 'chemicals' ? 'Locations' : 'Categories', c: 'var(--teal)'});
+  } else if (key === 'equipment') {
+    const bad = all.filter(i => String(i.condition || '').toLowerCase() === 'bad').length;
+    stats.push({n: all.length - bad, l: 'Working', c: 'var(--green)'}, {n: bad, l: 'Needs repair', c: 'var(--red)'},
+      {n: new Set(all.map(i => i.category).filter(Boolean)).size, l: 'Categories', c: 'var(--teal)'});
+  } else if (key === 'books') {
+    const copies = all.reduce((s, b) => s + (parseInt(b.copies) || 1), 0);
+    stats.push({n: copies, l: 'Copies', c: 'var(--green)'}, {n: new Set(all.map(b => b.category).filter(Boolean)).size, l: 'Shelf rows', c: 'var(--teal)'});
+  } else if (key === 'students') {
+    const cur = all.filter(s => String(s.status || '').toLowerCase() === 'current').length;
+    const phd = all.filter(s => String(s.degree || '').toLowerCase().includes('phd')).length;
+    stats.push({n: cur, l: 'Current', c: 'var(--green)'}, {n: phd, l: 'PhD', c: 'var(--purple)'});
+  }
+  return `
+    <section class="page-hero" style="--tab:${t.color || 'var(--accent)'}">
+      <div class="ph-main">
+        <div class="ph-icon"><i class="fas ${t.icon || 'fa-box'}"></i></div>
+        <div>
+          <h2 class="ph-title">${t.label || key}</h2>
+          <p class="ph-desc">${t.desc || ''}</p>
+        </div>
+      </div>
+      <div class="ph-stats">
+        ${stats.map(s => `<div class="ph-stat" style="--c:${s.c}"><span class="ph-num">${s.n.toLocaleString()}</span><span class="ph-lbl">${s.l}</span></div>`).join('')}
+      </div>
+    </section>`;
+}
+
+function setTabTheme(key) {
+  const t = TABS.find(x => x.key === key);
+  const m = document.getElementById('main-content');
+  if (m && t) m.style.setProperty('--tab', t.color);
+}
+
+function userInitials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const n = document.getElementById('user-name-display'), a = document.getElementById('user-avatar');
+  if (!n || !a) return;
+  const sync = () => { a.textContent = userInitials(n.textContent); };
+  new MutationObserver(sync).observe(n, {childList: true, characterData: true, subtree: true});
+  sync();
+});
+
 // ===== RENDER TAB =====
 function renderTab(key) {
   const main = document.getElementById('main-content');
+  setTabTheme(key);
   if (key === 'analytics')    { renderAnalytics(); return; }
   if (key === 'activity')     { renderActivityLog(); return; }
   if (key === 'admin')        { renderAdminPanel(); return; }
@@ -2716,6 +2923,7 @@ function renderTab(key) {
   const paged = items.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
   
   main.innerHTML = `
+    ${renderPageHero(key, data[key] || [])}
     <div class="toolbar">
       <div class="search-wrap">
         <i class="fas fa-search"></i>
