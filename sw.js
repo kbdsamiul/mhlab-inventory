@@ -1,7 +1,7 @@
 // MH Lab Inventory — Service Worker
 // Caches the app shell for offline use and auto-updates when new version is pushed
 
-const CACHE_NAME = 'mhlab-v1';
+const CACHE_NAME = 'mhlab-v2';
 const ASSETS = [
   '/mhlab-inventory/',
   '/mhlab-inventory/index.html',

@@ -881,6 +881,12 @@ fbAuth.onAuthStateChanged(async function(fbUser) {
     showScreen('auth');
     return;
   }
+  // Stray anonymous session without admin flag -> sign out cleanly
+  if (fbUser.isAnonymous) {
+    try { await fbAuth.signOut(); } catch(e) {}
+    showScreen('auth');
+    return;
+  }
   if (!fbUser.emailVerified) {
     currentUser = null;
     document.getElementById('verify-email-display').textContent = fbUser.email;
@@ -1028,10 +1034,10 @@ async function doLogin() {
   // Admin local login — sign in anonymously so Firestore auth works
   if (tryAdminLogin(emailOrId, pass)) {
     try {
-      await fbAuth.signInAnonymously();
-      // onAuthStateChanged will fire, but we intercept it with adminSession
+      // Mark admin session FIRST so onAuthStateChanged recognises it
       currentUser = { uid: ADMIN_UID, name: 'Admin', email: 'admin@mhlab.local', role: 'admin' };
       sessionStorage.setItem('mhlab_admin', JSON.stringify(currentUser));
+      await fbAuth.signInAnonymously();
       document.getElementById('user-name-display').textContent = 'Admin';
       await loadDataThenRender();
     } catch(e) {
